@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Airtel Customer Survey</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #ffffff;
+      padding: 40px;
+    }
+
+    .card {
+      background: #fff;
+      border: 2px solid #e60000;
+      max-width: 600px;
+      margin: auto;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      color: #e60000;
+      margin-bottom: 15px;
+      font-size: 26px;
+      font-weight: bold;
+    }
+
+    label {
+      display: block;
+      margin-top: 12px;
+      font-weight: bold;
+      color: #d00000;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      margin-top: 6px;
+      border-radius: 6px;
+      border: 1.8px solid #ccc;
+      font-size: 15px;
+      transition: 0.3s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: #e60000;
+      outline: none;
+      box-shadow: 0 0 5px rgba(230, 0, 0, 0.4);
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 12px;
+      border: none;
+      width: 100%;
+      background: #e60000;
+      color: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 17px;
+      font-weight: bold;
+      transition: 0.25s;
+    }
+
+    button:hover {
+      background: #cc0000;
+    }
+
+    .checkbox-row {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: bold;
+      color: #d00000;
+    }
+
+    #status {
+      margin-top: 10px;
+      font-weight: bold;
+      text-align: center;
+      color: #e60000;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>Airtel Customer Survey</h2>
+
+  <form id="surveyForm">
+
+    <label>Name</label>
+    <input type="text" id="name" required>
+
+    <label>Phone</label>
+    <input type="text" id="phone" required>
+
+    <label>Service Type</label>
+    <input type="text" id="plan" placeholder="Prepaid, Postpaid, Broadband">
+
+    <label>Rating (1–5)</label>
+    <select id="rating" required>
+      <option value="">Select</option>
+      <option>1</option>
+      <option>2</option>
+      <option>3</option>
+      <option>4</option>
+      <option>5</option>
+    </select>
+
+    <label>Feedback</label>
+    <textarea id="feedback" rows="4"></textarea>
+
+    <div class="checkbox-row">
+      <input type="checkbox" id="allowLocation">
+      <label for="allowLocation">I consent to share my location</label>
+    </div>
+
+    <button type="submit">Submit</button>
+    <p id="status"></p>
+
+  </form>
+</div>
+
+<script>
+  const form = document.getElementById('surveyForm');
+  const statusEl = document.getElementById('status');
+
+  async function getLocation() {
+    return new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, reject);
+    });
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    let data = {
+      name: name.value,
+      phone: phone.value,
+      plan: plan.value,
+      rating: rating.value,
+      feedback: feedback.value
+    };
+
+    if (allowLocation.checked) {
+      try {
+        let pos = await getLocation();
+        data.location = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude
+        };
+      } catch (err) {
+        data.location = { error: "Location access denied" };
+      }
+    }
+
+    statusEl.textContent = "Sending...";
+
+    fetch("/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(() => statusEl.textContent = "Survey submitted.")
+    .catch(() => statusEl.textContent = "Error submitting.");
+  });
+</script>
+
+</body>
+</html>
